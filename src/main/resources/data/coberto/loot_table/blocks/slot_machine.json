@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [{ "type": "minecraft:item", "name": "coberto:slot_machine" }],
+			"conditions": [{ "condition": "minecraft:survives_explosion" }]
+		}
+	],
+	"random_sequence": "coberto:blocks/slot_machine"
+}

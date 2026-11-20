@@ -1,0 +1,9 @@
+{
+	"parent": "minecraft:block/orientable_with_bottom",
+	"textures": {
+		"front": "coberto:block/slot_machine_front",
+		"side": "coberto:block/slot_machine_side",
+		"top": "coberto:block/slot_machine_top",
+		"bottom": "coberto:block/slot_machine_bottom"
+	}
+}
