@@ -1,0 +1,13 @@
+# Mystical Slots. Bets come out of the server economy (Vault).
+bets:
+  low-risk:
+    cost: 100
+    pair: 200
+    jackpot: 2905
+  high-roller:
+    cost: 10000
+    pair: 20000
+    jackpot: 290569
+
+# Slot machine blocks, as world,x,y,z. Managed with /slots create and /slots remove.
+machines: []
