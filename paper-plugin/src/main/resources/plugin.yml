@@ -1,0 +1,19 @@
+name: SlotMachine
+version: '${version}'
+main: com.thecoberto.slotmachine.SlotMachinePlugin
+api-version: '1.21'
+depend: [Vault]
+description: Mystical Slots. Turn any block into a slot machine that bets from the server economy.
+author: TheCoberto
+commands:
+  slots:
+    description: Create or remove slot machines
+    usage: /slots <create|remove|list>
+    permission: slotmachine.admin
+permissions:
+  slotmachine.admin:
+    description: Create, remove and break slot machines
+    default: op
+  slotmachine.use:
+    description: Play a slot machine
+    default: true
