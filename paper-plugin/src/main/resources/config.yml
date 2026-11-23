@@ -9,5 +9,11 @@ bets:
     pair: 20000
     jackpot: 290569
 
-# Slot machine blocks, as world,x,y,z. Managed with /slots create and /slots remove.
+# The block the Slot Machine item (/slots give) places. Any block works, like
+# REDSTONE_LAMP or RED_GLAZED_TERRACOTTA. Machines already placed keep their block.
+block: RED_GLAZED_TERRACOTTA
+
+# Slot machines, as world,x,y,z. Placing a Slot Machine item adds one; /slots create
+# and /slots remove manage the rest. placed-machines are the ones placed from the item.
 machines: []
+placed-machines: []

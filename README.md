@@ -1,7 +1,7 @@
-# Slot Machine
+# Mystical Slots
 **Minecraft Java Slot Machine Mod (Fabric)**
 
-Java Edition port of [slot-machine](https://github.com/TheCoberto/slot-machine) for Bedrock.
+Java Edition port of [Mystical Slots](https://github.com/TheCoberto/mystical-slots) for Bedrock. Keep the two nearly identical: change the Bedrock add-on and this mod together.
 
 Adds a **Slot Machine** block (in the creative inventory under Functional Blocks). Use it to open the Mystical Slots menu and bet from your `Money` scoreboard score:
 

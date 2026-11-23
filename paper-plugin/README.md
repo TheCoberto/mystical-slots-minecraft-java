@@ -1,13 +1,14 @@
-# Slot Machine (Paper plugin)
+# Mystical Slots (Paper plugin)
 
 Server-side version of the Mystical Slots for Paper servers. Players don't need any mods, and it works for Bedrock players joining through Geyser.
 
 Bets come out of the server economy through [Vault](https://www.spigotmc.org/resources/vault.34315/), so an economy plugin like EssentialsX is needed.
 
 ## Use
-- Look at any block and run `/slots create` to make it a slot machine. `/slots remove` turns it back into a plain block, and `/slots list` shows them all.
-- Right-click a slot machine to open the menu. Click the gold ingot (Low Risk) or the diamond (High Roller). The emerald shows your balance.
-- Slot machines can't be blown up, and only admins can break them (which also removes them).
+- `/slots give [player]` gives a **Slot Machine** block. Place it anywhere. Anyone can break it, and it drops the Slot Machine again. It's red glazed terracotta by default (vanilla blocks only, since players have no mods); change `block` in the config.
+- Admins can also look at any existing block and run `/slots create` to make it a slot machine. Only admins can break those. `/slots remove` turns one back into a plain block, and `/slots list` shows them all.
+- Right-click a slot machine to open the menu, laid out like the Fabric mod's. Click the gold ingot (Low Risk) or the diamond (High Roller); the menu closes and the reels spin. The emerald shows your balance. Sneak to place blocks against a machine.
+- Slot machines can't be blown up or moved by pistons.
 
 | Bet | Cost | Match two | Match three (jackpot) |
 | --- | --- | --- | --- |
@@ -16,7 +17,7 @@ Bets come out of the server economy through [Vault](https://www.spigotmc.org/res
 
 The amounts are in `plugins/SlotMachine/config.yml`.
 
-Permissions: `slotmachine.admin` (op by default) for `/slots` and breaking machines, `slotmachine.use` (everyone by default) to play.
+Permissions: `slotmachine.admin` (op by default) for `/slots` and breaking machines made with `/slots create`, `slotmachine.use` (everyone by default) to play.
 
 ## Build
 ```

@@ -17,14 +17,24 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.text.NumberFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** The one-row slots menu: gold ingot = Low Risk, diamond = High Roller, emerald = balance. */
+/**
+ * The Mystical Slots menu, laid out like the Fabric mod's: a one-row chest with
+ * the balance (emerald) and a button for each bet. Clicking a bet closes the
+ * menu and spins, like the Bedrock add-on.
+ */
 final class SlotsMenu implements Listener {
-	private static final int LOW_RISK_SLOT = 2;
-	private static final int BALANCE_SLOT = 4;
-	private static final int HIGH_ROLLER_SLOT = 6;
+	private record BetButton(String key, String name, Material icon, int slot) {
+	}
+
+	private static final List<BetButton> BETS = List.of(
+			new BetButton("low-risk", "Low Risk", Material.GOLD_INGOT, 4),
+			new BetButton("high-roller", "High Roller", Material.DIAMOND, 6));
+	private static final int BALANCE_SLOT = 1;
 
 	private final SlotMachinePlugin plugin;
 	private final Economy economy;
@@ -45,37 +55,37 @@ final class SlotsMenu implements Listener {
 
 	void open(Player player) {
 		Holder holder = new Holder();
-		Inventory inventory = Bukkit.createInventory(holder, 9, Component.text("Mystical Slots"));
+		Inventory inventory = Bukkit.createInventory(holder, 9, Component.text("Mystical Slots", NamedTextColor.GOLD));
 		holder.inventory = inventory;
-		fill(inventory, player);
+
+		for (int i = 0; i < 9; i++) inventory.setItem(i, item(Material.GRAY_STAINED_GLASS_PANE, Component.text(" ")));
+		inventory.setItem(BALANCE_SLOT, item(Material.EMERALD,
+				Component.text("Balance: ", NamedTextColor.WHITE)
+						.append(Component.text(economy.format(economy.getBalance(player)), NamedTextColor.GREEN)),
+				Component.text("Roll three numbers from 1 to 9.", NamedTextColor.GRAY),
+				Component.text("Match two to win, or all three", NamedTextColor.GRAY),
+				Component.text("for the jackpot!", NamedTextColor.GRAY)));
+		for (BetButton button : BETS) {
+			SlotMachinePlugin.Bet bet = plugin.bet(button.key());
+			inventory.setItem(button.slot(), item(button.icon(),
+					Component.text(button.name() + ": " + number(bet.cost()), NamedTextColor.YELLOW),
+					Component.text("Pair " + number(bet.pair()) + " | Jackpot " + number(bet.jackpot()),
+							NamedTextColor.DARK_GRAY)));
+		}
 		player.openInventory(inventory);
 	}
 
-	private void fill(Inventory inventory, Player player) {
-		inventory.setItem(LOW_RISK_SLOT, betItem(Material.GOLD_INGOT, "Low Risk", NamedTextColor.YELLOW, plugin.bet("low-risk")));
-		inventory.setItem(HIGH_ROLLER_SLOT, betItem(Material.DIAMOND, "High Roller", NamedTextColor.AQUA, plugin.bet("high-roller")));
-		inventory.setItem(BALANCE_SLOT, item(Material.EMERALD, Component.text("Your balance", NamedTextColor.GREEN),
-				List.of(line(economy.format(economy.getBalance(player)), NamedTextColor.WHITE))));
-	}
-
-	private ItemStack betItem(Material material, String name, NamedTextColor color, SlotMachinePlugin.Bet bet) {
-		return item(material, Component.text(name, color), List.of(
-				line("Cost: " + economy.format(bet.cost()), NamedTextColor.GRAY),
-				line("Match two: " + economy.format(bet.pair()), NamedTextColor.GRAY),
-				line("Match three: " + economy.format(bet.jackpot()), NamedTextColor.GOLD)));
-	}
-
-	private static Component line(String text, NamedTextColor color) {
-		return Component.text(text, color).decoration(TextDecoration.ITALIC, false);
-	}
-
-	private static ItemStack item(Material material, Component name, List<Component> lore) {
+	private static ItemStack item(Material material, Component name, Component... lore) {
 		ItemStack stack = new ItemStack(material);
 		ItemMeta meta = stack.getItemMeta();
 		meta.displayName(name.decoration(TextDecoration.ITALIC, false));
-		meta.lore(lore);
+		if (lore.length > 0) meta.lore(List.of(lore).stream().map(l -> l.decoration(TextDecoration.ITALIC, false)).toList());
 		stack.setItemMeta(meta);
 		return stack;
+	}
+
+	private static String number(double n) {
+		return NumberFormat.getNumberInstance(Locale.US).format(n);
 	}
 
 	@EventHandler
@@ -84,14 +94,16 @@ final class SlotsMenu implements Listener {
 		event.setCancelled(true);
 		if (!(event.getWhoClicked() instanceof Player player)) return;
 		if (event.getClickedInventory() != event.getView().getTopInventory()) return;
-		String key = switch (event.getSlot()) {
-			case LOW_RISK_SLOT -> "low-risk";
-			case HIGH_ROLLER_SLOT -> "high-roller";
-			default -> null;
-		};
-		if (key == null) return;
-		spin(player, plugin.bet(key));
-		fill(event.getView().getTopInventory(), player);
+		for (BetButton button : BETS) {
+			if (event.getSlot() != button.slot()) continue;
+			// Close and spin on the next tick: closing a menu inside its own click event isn't safe.
+			Bukkit.getScheduler().runTask(plugin, () -> {
+				if (!(player.getOpenInventory().getTopInventory().getHolder() instanceof Holder)) return; // double click
+				player.closeInventory();
+				spin(player, plugin.bet(button.key()));
+			});
+			return;
+		}
 	}
 
 	@EventHandler

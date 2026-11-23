@@ -2,7 +2,12 @@ package com.thecoberto.slotmachine;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -12,9 +17,15 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -23,13 +34,21 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Turns placed blocks into slot machines. Right-clicking one opens the slots menu. */
+/**
+ * Slot machines: Slot Machine blocks placed from the item (/slots give), or any
+ * block an admin turns into one (/slots create). Right-clicking one opens the
+ * slots menu.
+ */
 public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 	static final Component PREFIX = Component.text("[")
 			.append(Component.text("Mystical Slots", NamedTextColor.GOLD))
 			.append(Component.text("] "));
 
+	/** Every slot machine, as world,x,y,z. */
 	private final Set<String> machines = new LinkedHashSet<>();
+	/** The ones placed from a Slot Machine item: anyone can break these, and they drop the item. */
+	private final Set<String> placed = new LinkedHashSet<>();
+	private NamespacedKey itemKey;
 	private Economy economy;
 	private SlotsMenu menu;
 
@@ -45,6 +64,8 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 
 		saveDefaultConfig();
 		machines.addAll(getConfig().getStringList("machines"));
+		placed.addAll(getConfig().getStringList("placed-machines"));
+		itemKey = new NamespacedKey(this, "slot_machine");
 
 		menu = new SlotsMenu(this, economy);
 		getServer().getPluginManager().registerEvents(this, this);
@@ -57,6 +78,28 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 				getConfig().getDouble(path + "jackpot"));
 	}
 
+	private Material blockMaterial() {
+		Material material = Material.matchMaterial(getConfig().getString("block", "RED_GLAZED_TERRACOTTA"));
+		return material != null && material.isBlock() && material.isItem() ? material : Material.RED_GLAZED_TERRACOTTA;
+	}
+
+	/** The Slot Machine item. Placing it makes a slot machine. */
+	ItemStack slotMachineItem(int amount) {
+		ItemStack stack = new ItemStack(blockMaterial(), amount);
+		ItemMeta meta = stack.getItemMeta();
+		meta.displayName(Component.text("Slot Machine", NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
+		meta.lore(List.of(Component.text("Place it, then use it to play Mystical Slots.", NamedTextColor.GRAY)
+				.decoration(TextDecoration.ITALIC, false)));
+		meta.getPersistentDataContainer().set(itemKey, PersistentDataType.BYTE, (byte) 1);
+		stack.setItemMeta(meta);
+		return stack;
+	}
+
+	private boolean isSlotMachineItem(ItemStack stack) {
+		return stack != null && stack.hasItemMeta()
+				&& stack.getItemMeta().getPersistentDataContainer().has(itemKey, PersistentDataType.BYTE);
+	}
+
 	private static String key(Block block) {
 		return block.getWorld().getName() + "," + block.getX() + "," + block.getY() + "," + block.getZ();
 	}
@@ -66,7 +109,9 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 	}
 
 	private void saveMachines() {
+		placed.retainAll(machines);
 		getConfig().set("machines", new ArrayList<>(machines));
+		getConfig().set("placed-machines", new ArrayList<>(placed));
 		saveConfig();
 	}
 
@@ -75,6 +120,8 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND) return;
 		Block block = event.getClickedBlock();
 		if (block == null || !isMachine(block)) return;
+		// Sneaking with a block in hand places it against the machine, like any other block.
+		if (event.getPlayer().isSneaking() && event.getItem() != null && event.getItem().getType().isBlock()) return;
 		event.setCancelled(true);
 		Player player = event.getPlayer();
 		if (!player.hasPermission("slotmachine.use")) {
@@ -85,17 +132,35 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 	}
 
 	@EventHandler(ignoreCancelled = true)
+	public void onPlace(BlockPlaceEvent event) {
+		if (!isSlotMachineItem(event.getItemInHand())) return;
+		String key = key(event.getBlockPlaced());
+		machines.add(key);
+		placed.add(key);
+		saveMachines();
+	}
+
+	@EventHandler(ignoreCancelled = true)
 	public void onBreak(BlockBreakEvent event) {
-		if (!isMachine(event.getBlock())) return;
+		Block block = event.getBlock();
+		if (!isMachine(block)) return;
 		Player player = event.getPlayer();
-		if (!player.hasPermission("slotmachine.admin")) {
+		String key = key(block);
+		if (placed.contains(key)) {
+			// Placed from the item: breaks like a normal block and drops the Slot Machine back.
+			event.setDropItems(false);
+			if (player.getGameMode() != GameMode.CREATIVE) {
+				block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), slotMachineItem(1));
+			}
+		} else if (!player.hasPermission("slotmachine.admin")) {
 			event.setCancelled(true);
 			player.sendMessage(PREFIX.append(Component.text("You can't break a slot machine.", NamedTextColor.RED)));
 			return;
+		} else {
+			player.sendMessage(PREFIX.append(Component.text("Slot machine removed.")));
 		}
-		machines.remove(key(event.getBlock()));
+		machines.remove(key);
 		saveMachines();
-		player.sendMessage(PREFIX.append(Component.text("Slot machine removed.")));
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -108,12 +173,36 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		event.blockList().removeIf(this::isMachine);
 	}
 
+	// Pistons would move the block away from where the machine is saved.
+	@EventHandler(ignoreCancelled = true)
+	public void onPistonExtend(BlockPistonExtendEvent event) {
+		if (event.getBlocks().stream().anyMatch(this::isMachine)) event.setCancelled(true);
+	}
+
+	@EventHandler(ignoreCancelled = true)
+	public void onPistonRetract(BlockPistonRetractEvent event) {
+		if (event.getBlocks().stream().anyMatch(this::isMachine)) event.setCancelled(true);
+	}
+
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 		String sub = args.length > 0 ? args[0].toLowerCase() : "";
 		if (sub.equals("list")) {
 			sender.sendMessage(PREFIX.append(Component.text(machines.size() + " slot machine(s)")));
 			for (String machine : machines) sender.sendMessage(Component.text(" - " + machine));
+			return true;
+		}
+		if (sub.equals("give")) {
+			Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player p ? p : null;
+			if (target == null) {
+				sender.sendMessage(PREFIX.append(Component.text(args.length > 1
+						? "No player called " + args[1] + " is online." : "Say who to give it to: /slots give <player>",
+						NamedTextColor.RED)));
+				return true;
+			}
+			target.getInventory().addItem(slotMachineItem(1)).values()
+					.forEach(left -> target.getWorld().dropItemNaturally(target.getLocation(), left));
+			sender.sendMessage(PREFIX.append(Component.text("Gave a Slot Machine to " + target.getName() + ".")));
 			return true;
 		}
 		if (!sub.equals("create") && !sub.equals("remove")) return false;
@@ -137,7 +226,9 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 
 	@Override
 	public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-		return args.length == 1 ? List.of("create", "remove", "list") : List.of();
+		if (args.length == 1) return List.of("give", "create", "remove", "list");
+		if (args.length == 2 && args[0].equalsIgnoreCase("give")) return null; // online player names
+		return List.of();
 	}
 
 	record Bet(double cost, double pair, double jackpot) {

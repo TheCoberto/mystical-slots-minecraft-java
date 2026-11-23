@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "coberto_slot_machine",
 	"version": "${version}",
-	"name": "Slot Machine",
+	"name": "Mystical Slots",
 	"description": "A Slot Machine block. Use it to bet Money from your scoreboard score on the Mystical Slots.",
 	"authors": ["TheCoberto"],
 	"contact": { "sources": "https://github.com/TheCoberto/mystical-slots-minecraft-java" },
