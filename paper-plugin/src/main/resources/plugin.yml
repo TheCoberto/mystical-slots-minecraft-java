@@ -12,7 +12,7 @@ commands:
     permission: slotmachine.admin
 permissions:
   slotmachine.admin:
-    description: Give, create and remove slot machines, and break ones made with /slots create
+    description: Give, create, remove and break slot machines
     default: op
   slotmachine.use:
     description: Play a slot machine

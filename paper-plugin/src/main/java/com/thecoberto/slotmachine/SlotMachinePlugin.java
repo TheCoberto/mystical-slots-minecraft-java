@@ -46,7 +46,7 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 
 	/** Every slot machine, as world,x,y,z. */
 	private final Set<String> machines = new LinkedHashSet<>();
-	/** The ones placed from a Slot Machine item: anyone can break these, and they drop the item. */
+	/** The ones placed from a Slot Machine item: they drop the item when broken. */
 	private final Set<String> placed = new LinkedHashSet<>();
 	private NamespacedKey itemKey;
 	private Economy economy;
@@ -146,16 +146,17 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		if (!isMachine(block)) return;
 		Player player = event.getPlayer();
 		String key = key(block);
-		if (placed.contains(key)) {
-			// Placed from the item: breaks like a normal block and drops the Slot Machine back.
-			event.setDropItems(false);
-			if (player.getGameMode() != GameMode.CREATIVE) {
-				block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), slotMachineItem(1));
-			}
-		} else if (!player.hasPermission("slotmachine.admin")) {
+		// Only admins (ops by default), or players in creative, can break slot machines.
+		boolean creative = player.getGameMode() == GameMode.CREATIVE;
+		if (!creative && !player.hasPermission("slotmachine.admin")) {
 			event.setCancelled(true);
 			player.sendMessage(PREFIX.append(Component.text("You can't break a slot machine.", NamedTextColor.RED)));
 			return;
+		}
+		if (placed.contains(key)) {
+			// Placed from the item: drops the Slot Machine back (not in creative, like any block).
+			event.setDropItems(false);
+			if (!creative) block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), slotMachineItem(1));
 		} else {
 			player.sendMessage(PREFIX.append(Component.text("Slot machine removed.")));
 		}
