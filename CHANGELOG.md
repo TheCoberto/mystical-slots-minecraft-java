@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Only operators and players in creative mode can break a Slot Machine (Fabric mod and Paper plugin 1.2.0).
+
 ## 0.2.0
 - Renamed to Mystical Slots, like the Bedrock add-on.
 - Paper plugin 1.1.0:

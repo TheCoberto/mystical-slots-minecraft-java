@@ -38,6 +38,13 @@ public class SlotMachineBlock extends HorizontalFacingBlock {
 		return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
 	}
 
+	/** Only operators, or players in creative, can break it. */
+	@Override
+	protected float calcBlockBreakingDelta(BlockState state, PlayerEntity player, net.minecraft.world.BlockView world, BlockPos pos) {
+		if (!player.isCreative() && !player.hasPermissionLevel(2)) return 0f;
+		return super.calcBlockBreakingDelta(state, player, world, pos);
+	}
+
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
 		if (player instanceof ServerPlayerEntity serverPlayer) SlotsMenu.open(serverPlayer);
