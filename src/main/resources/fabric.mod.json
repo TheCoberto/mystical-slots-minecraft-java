@@ -5,7 +5,7 @@
 	"name": "Slot Machine",
 	"description": "A Slot Machine block. Use it to bet Money from your scoreboard score on the Mystical Slots.",
 	"authors": ["TheCoberto"],
-	"contact": { "sources": "https://github.com/TheCoberto/slot-machine-minecraft-java" },
+	"contact": { "sources": "https://github.com/TheCoberto/mystical-slots-minecraft-java" },
 	"license": "All-Rights-Reserved",
 	"icon": "assets/coberto/slot_machine_icon.png",
 	"environment": "*",
