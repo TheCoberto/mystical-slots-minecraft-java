@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 - Only operators and players in creative mode can break a Slot Machine (Fabric mod and Paper plugin 1.2.0).
 
 ## 0.2.0
