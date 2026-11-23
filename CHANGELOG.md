@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 - Renamed to Mystical Slots, like the Bedrock add-on.
 - Paper plugin 1.1.0:
   - New Slot Machine block: get one with `/slots give`, place it anywhere, and break it to pick it up again.
