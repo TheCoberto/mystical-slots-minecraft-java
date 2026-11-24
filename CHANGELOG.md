@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Now for Minecraft 26.2 (Fabric). No longer works on 1.21.1
+
 ## 0.2.1
 - Only operators and players in creative mode can break a Slot Machine (Fabric mod and Paper plugin 1.2.0).
 
