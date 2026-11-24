@@ -16,7 +16,7 @@ Each spin rolls three numbers from 1 to 9. A jackpot is announced to everyone. T
 
 The bets are plain functions, so they also work without the block, e.g. from a command block button: `/function coberto:slots_low_risk_bet` or `/function coberto:slots_high_roller_bet`. They run for the nearest player.
 
-Requires Minecraft Java **1.21.1**, [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Because it adds a block, it has to be installed on the server **and** by every player who joins.
+Requires Minecraft Java **26.2**, [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Because it adds a block, it has to be installed on the server **and** by every player who joins.
 
 ## Differences from the Bedrock version
 - The menu is a small chest-style screen: click the gold ingot (Low Risk) or the diamond (High Roller). The emerald shows your balance.
@@ -28,6 +28,6 @@ Requires Minecraft Java **1.21.1**, [Fabric Loader](https://fabricmc.net/use/) a
 ```
 ./gradlew build
 ```
-Building needs JDK 25 or newer to run Gradle (the mod itself targets Java 21, which Gradle downloads automatically). The jar ends up in `build/libs/`. Put it in your `.minecraft/mods` folder along with Fabric API. `./gradlew runClient` starts a test game with the mod loaded.
+Building needs JDK 25 or newer to run Gradle (the mod targets Java 25 too). The jar ends up in `build/libs/`. Put it in your `.minecraft/mods` folder along with Fabric API. `./gradlew runClient` starts a test game with the mod loaded.
 
 There is also a server-side **Paper plugin** version in [`paper-plugin/`](paper-plugin/README.md) that needs no client mods.
