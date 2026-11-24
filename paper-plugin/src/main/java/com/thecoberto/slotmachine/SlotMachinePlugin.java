@@ -5,7 +5,11 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.GameMode;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
@@ -30,6 +34,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -49,6 +54,7 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 	/** The ones placed from a Slot Machine item: they drop the item when broken. */
 	private final Set<String> placed = new LinkedHashSet<>();
 	private NamespacedKey itemKey;
+	private BlockSkin skin;
 	private Economy economy;
 	private SlotsMenu menu;
 
@@ -66,6 +72,15 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		machines.addAll(getConfig().getStringList("machines"));
 		placed.addAll(getConfig().getStringList("placed-machines"));
 		itemKey = new NamespacedKey(this, "slot_machine");
+		skin = new BlockSkin(this);
+		// Slot machines placed before skins existed (or in chunks already loaded) get one now.
+		getServer().getScheduler().runTask(this, () -> {
+			for (World world : getServer().getWorlds()) {
+				for (Chunk chunk : world.getLoadedChunks()) {
+					if (chunk.isEntitiesLoaded()) addMissingSkins(chunk, List.of(chunk.getEntities()));
+				}
+			}
+		});
 
 		menu = new SlotsMenu(this, economy);
 		getServer().getPluginManager().registerEvents(this, this);
@@ -140,6 +155,33 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		machines.add(key);
 		placed.add(key);
 		saveMachines();
+		skin.add(event.getBlockPlaced(), slotMachineItem(1), BlockSkin.facing(event.getPlayer()));
+	}
+
+	@EventHandler
+	public void onEntitiesLoad(EntitiesLoadEvent event) {
+		addMissingSkins(event.getChunk(), event.getEntities());
+	}
+
+	/** Only machines placed from the item get the slot machine look; /slots create keeps the block's own. */
+	private void addMissingSkins(Chunk chunk, Collection<Entity> entities) {
+		String world = chunk.getWorld().getName();
+		for (String key : placed) {
+			if (!machines.contains(key)) continue;
+			String[] p = key.split(",");
+			if (p.length != 4 || !p[0].equals(world)) continue;
+			int x, y, z;
+			try {
+				x = Integer.parseInt(p[1]);
+				y = Integer.parseInt(p[2]);
+				z = Integer.parseInt(p[3]);
+			} catch (NumberFormatException e) {
+				continue;
+			}
+			if (x >> 4 != chunk.getX() || z >> 4 != chunk.getZ()) continue;
+			Block block = chunk.getWorld().getBlockAt(x, y, z);
+			if (block.getType() == blockMaterial() && !skin.hasSkin(entities, block, false)) skin.add(block, slotMachineItem(1), 0f);
+		}
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -164,6 +206,7 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		}
 		machines.remove(key);
 		saveMachines();
+		skin.remove(block);
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -220,6 +263,7 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		}
 		boolean changed = sub.equals("create") ? machines.add(key(block)) : machines.remove(key(block));
 		if (changed) saveMachines();
+		if (changed && sub.equals("remove")) skin.remove(block);
 		String message = sub.equals("create")
 				? (changed ? "That block is now a slot machine." : "That block is already a slot machine.")
 				: (changed ? "Slot machine removed." : "That block isn't a slot machine.");
