@@ -90,6 +90,8 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		meta.displayName(Component.text("Slot Machine", NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
 		meta.lore(List.of(Component.text("Place it, then use it to play Mystical Slots.", NamedTextColor.GRAY)
 				.decoration(TextDecoration.ITALIC, false)));
+		// Picks the slot machine texture in the server resource pack. Without the pack it looks like the block.
+		meta.setCustomModelData(4401);
 		meta.getPersistentDataContainer().set(itemKey, PersistentDataType.BYTE, (byte) 1);
 		stack.setItemMeta(meta);
 		return stack;
