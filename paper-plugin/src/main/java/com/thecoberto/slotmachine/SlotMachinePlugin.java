@@ -277,6 +277,22 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 			for (String machine : machines) sender.sendMessage(Component.text(" - " + machine));
 			return true;
 		}
+		if (sub.equals("face")) {
+			// Turns the slot machine you're looking at toward you, without replacing it.
+			if (!(sender instanceof Player player)) {
+				sender.sendMessage("Only players can do that.");
+				return true;
+			}
+			Block block = player.getTargetBlockExact(6);
+			boolean ok = block != null && isMachine(block) && placed.contains(key(block));
+			if (ok) {
+				float yaw = BlockSkin.facing(player);
+				if (!skin.turn(block, yaw)) skin.add(block, slotMachineItem(1), yaw, LABEL);
+			}
+			player.sendMessage(PREFIX.append(ok ? Component.text("Turned it to face you.", NamedTextColor.GREEN)
+					: Component.text("Look at a Slot Machine placed from the item first.", NamedTextColor.RED)));
+			return true;
+		}
 		if (sub.equals("give")) {
 			Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player p ? p : null;
 			if (target == null) {
@@ -312,7 +328,7 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 
 	@Override
 	public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-		if (args.length == 1) return List.of("give", "create", "remove", "list");
+		if (args.length == 1) return List.of("give", "create", "remove", "list", "face");
 		if (args.length == 2 && args[0].equalsIgnoreCase("give")) return null; // online player names
 		return List.of();
 	}
