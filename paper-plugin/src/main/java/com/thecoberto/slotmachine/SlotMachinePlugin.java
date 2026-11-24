@@ -16,6 +16,8 @@ import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -35,9 +37,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Slot machines: Slot Machine blocks placed from the item (/slots give), or any
@@ -77,10 +82,14 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		getServer().getScheduler().runTask(this, () -> {
 			for (World world : getServer().getWorlds()) {
 				for (Chunk chunk : world.getLoadedChunks()) {
-					if (chunk.isEntitiesLoaded()) addMissingSkins(chunk, List.of(chunk.getEntities()));
+					if (!chunk.isEntitiesLoaded()) continue;
+					List<Entity> loaded = List.of(chunk.getEntities());
+					addMissingSkins(chunk, loaded);
+					skin.hideLabels(loaded);
 				}
 			}
 		});
+		getServer().getScheduler().runTaskTimer(this, this::updateLabels, 20L, 4L);
 
 		menu = new SlotsMenu(this, economy);
 		getServer().getPluginManager().registerEvents(this, this);
@@ -155,12 +164,42 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 		machines.add(key);
 		placed.add(key);
 		saveMachines();
-		skin.add(event.getBlockPlaced(), slotMachineItem(1), BlockSkin.facing(event.getPlayer()));
+		skin.add(event.getBlockPlaced(), slotMachineItem(1), BlockSkin.facing(event.getPlayer()), LABEL);
+	}
+
+	private static final Component LABEL = Component.text("Slot Machine", NamedTextColor.GOLD);
+
+	// ---------- Floating name, shown while looking at the machine ----------
+
+	/** Player -> the block they're looking at (position key), and the label shown to them. */
+	private final Map<UUID, String> lookedAt = new HashMap<>();
+	private final Map<UUID, TextDisplay> shownLabel = new HashMap<>();
+
+	private void updateLabels() {
+		for (Player player : getServer().getOnlinePlayers()) {
+			Block block = player.getTargetBlockExact(6);
+			String where = block == null ? "" : key(block);
+			if (where.equals(lookedAt.put(player.getUniqueId(), where))) continue; // still looking at the same block
+			TextDisplay old = shownLabel.remove(player.getUniqueId());
+			if (old != null && old.isValid()) player.hideEntity(this, old);
+			if (block == null || !isMachine(block)) continue;
+			TextDisplay label = skin.label(block);
+			if (label == null) continue;
+			player.showEntity(this, label);
+			shownLabel.put(player.getUniqueId(), label);
+		}
+	}
+
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		lookedAt.remove(event.getPlayer().getUniqueId());
+		shownLabel.remove(event.getPlayer().getUniqueId());
 	}
 
 	@EventHandler
 	public void onEntitiesLoad(EntitiesLoadEvent event) {
 		addMissingSkins(event.getChunk(), event.getEntities());
+		skin.hideLabels(event.getEntities());
 	}
 
 	/** Only machines placed from the item get the slot machine look; /slots create keeps the block's own. */
@@ -180,7 +219,7 @@ public final class SlotMachinePlugin extends JavaPlugin implements Listener {
 			}
 			if (x >> 4 != chunk.getX() || z >> 4 != chunk.getZ()) continue;
 			Block block = chunk.getWorld().getBlockAt(x, y, z);
-			if (block.getType() == blockMaterial() && !skin.hasSkin(entities, block, false)) skin.add(block, slotMachineItem(1), 0f);
+			if (block.getType() == blockMaterial() && !skin.hasSkin(entities, block, true)) skin.add(block, slotMachineItem(1), 0f, LABEL);
 		}
 	}
 

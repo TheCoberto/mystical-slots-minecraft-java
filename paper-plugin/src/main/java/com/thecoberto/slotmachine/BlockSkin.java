@@ -77,6 +77,7 @@ final class BlockSkin {
 				text.setBillboard(Display.Billboard.CENTER);
 				text.setViewRange(LABEL_RANGE);
 				text.setShadowed(true);
+				text.setVisibleByDefault(false); // shown only to players looking at the machine
 				text.setPersistent(true);
 				text.getPersistentDataContainer().set(key, PersistentDataType.STRING, id + LABEL);
 			});
@@ -101,6 +102,23 @@ final class BlockSkin {
 			if ((id + LABEL).equals(tag)) label = true;
 		}
 		return model && (label || !withLabel);
+	}
+
+	/** The block's floating name, or null if it has none. */
+	TextDisplay label(Block block) {
+		String want = id(block) + LABEL;
+		for (Entity e : block.getWorld().getNearbyEntities(block.getLocation().add(0.5, 1.35, 0.5), 0.3, 0.3, 0.3)) {
+			if (e instanceof TextDisplay text && want.equals(tagOf(e))) return text;
+		}
+		return null;
+	}
+
+	/** Labels made before they were hidden by default become hidden. */
+	void hideLabels(Collection<Entity> entities) {
+		for (Entity e : entities) {
+			String tag = tagOf(e);
+			if (tag != null && tag.endsWith(LABEL) && e.isVisibleByDefault()) e.setVisibleByDefault(false);
+		}
 	}
 
 	private String tagOf(Entity e) {
