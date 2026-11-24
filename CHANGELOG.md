@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Works with Fabric Loader 0.19 too (it needed 0.20.1)
+
 ## 0.3.0
 
 - Now for Minecraft 26.2 (Fabric). No longer works on 1.21.1
