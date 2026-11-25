@@ -1,5 +1,17 @@
 # Changelog
 
+## Paper plugin 1.6.1
+
+- Bets go into a house account and winnings come out of it. `/slots house` shows it, and `/slots house pay <player> <amount>` pays from it.
+- Leaderboard for everyone: `/slotstop` or the book in the slots menu.
+
+## Paper plugin 1.6.0
+
+- Lucky 7s: the reels land on 7 more often, and 7 7 7 is now the jackpot (about 1 in 49 spins). Other three of a kinds pay less, and pairs pay 1.5x.
+- Each bet pays back about 93% on average, so the house wins over time. Shown in the console and `/slots stats`.
+- `/slots stats` tracks the money put into the slot machines, what they paid out and the profit, in total, per machine and per player (`/slots stats <player>`, `/slots stats top`).
+- Two 7s tells you how close you were.
+
 ## 0.3.1
 
 - Works with Fabric Loader 0.19 too (it needed 0.20.1)

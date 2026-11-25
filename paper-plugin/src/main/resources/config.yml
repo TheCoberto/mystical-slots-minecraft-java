@@ -1,13 +1,40 @@
 # Mystical Slots. Bets come out of the server economy (Vault).
+# Each spin rolls three numbers from 1 to 9. Payouts (the full amount paid back, bet included):
+#   pair    - two the same
+#   triple  - three the same (except 7s)
+#   jackpot - 7 7 7
+# On startup (and in /slots stats) the console says how much of each bet pays back on average.
+# Keep it under 100% so the house wins over time. The defaults pay back about 93%.
 bets:
   low-risk:
     cost: 100
-    pair: 200
-    jackpot: 2905
+    pair: 150
+    triple: 1000
+    jackpot: 1777
   high-roller:
     cost: 10000
-    pair: 20000
-    jackpot: 290569
+    pair: 15000
+    triple: 100000
+    jackpot: 177777
+
+# How likely each number is on a reel, compared to the others. 7 at 3 (the rest at 1)
+# shows 7s on about 1 in 4 reels and hits 7 7 7 about once every 49 spins.
+reels:
+  weight:
+    1: 1
+    2: 1
+    3: 1
+    4: 1
+    5: 1
+    6: 1
+    7: 3
+    8: 1
+    9: 1
+
+# The economy account that bets go into and winnings come out of. /slots house shows it
+# and /slots house pay <player> <amount> pays someone from it. If it runs out, winnings are
+# still paid in full. Leave it blank ('') and bets just disappear instead.
+house-account: slots-house
 
 # The block the Slot Machine item (/slots give) places. Any block works, like
 # REDSTONE_LAMP or RED_GLAZED_TERRACOTTA. Machines already placed keep their block.
@@ -17,3 +44,6 @@ block: RED_GLAZED_TERRACOTTA
 # and /slots remove manage the rest. placed-machines are the ones placed from the item.
 machines: []
 placed-machines: []
+
+# Don't change. Older configs get the bets and reels above once when the plugin updates.
+config-version: 3

@@ -8,8 +8,13 @@ author: TheCoberto
 commands:
   slots:
     description: Give, create or remove slot machines
-    usage: /slots <give [player]|create|remove|list|face>
+    usage: /slots <give [player]|create|remove|list|face|stats [player|top|reset]|house [pay <player> <amount>]>
     permission: slotmachine.admin
+  slotstop:
+    description: The slot machine leaderboard
+    usage: /slotstop
+    aliases: [slotsleaderboard]
+    permission: slotmachine.use
 permissions:
   slotmachine.admin:
     description: Give, create, remove and break slot machines
