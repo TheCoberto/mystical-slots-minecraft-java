@@ -12,6 +12,22 @@
 - `/slots stats` tracks the money put into the slot machines, what they paid out and the profit, in total, per machine and per player (`/slots stats <player>`, `/slots stats top`).
 - Two 7s tells you how close you were.
 
+## Paper plugin 1.5.1
+
+- Slot machines face whoever places them. `/slots face` turns one in place.
+
+## Paper plugin 1.5.0
+
+- The Slot Machine's name floats above it while you look at it.
+
+## Paper plugin 1.4.1
+
+- Placed slot machines show the resource pack model.
+
+## Paper plugin 1.3.0
+
+- The Slot Machine item has custom model data for the optional server resource pack.
+
 ## 0.3.1
 
 - Works with Fabric Loader 0.19 too (it needed 0.20.1)
