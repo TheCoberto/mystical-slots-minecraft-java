@@ -178,5 +178,6 @@ final class SlotsMenu implements Listener {
 		}
 		player.sendMessage(Component.text("You rolled: " + rolled));
 		plugin.stats().record(machine, player.getUniqueId(), player.getName(), bet.cost(), won, outcome);
+		Bukkit.getPluginManager().callEvent(new SlotSpinEvent(player, machine, bet.cost(), won, outcome.name(), rolled));
 	}
 }

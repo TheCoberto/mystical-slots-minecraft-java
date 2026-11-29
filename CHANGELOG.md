@@ -1,5 +1,8 @@
 # Changelog
 
+## Paper plugin 1.7.0
+- New `SlotSpinEvent`, fired after every paid spin (player, machine, bet, winnings, outcome, roll). Coberto's Utilities 1.23.0 uses it to track spending and post big wins.
+
 ## Paper plugin 1.6.2
 - Fixed: placed slot machines flickered (z-fighting) from far away on Java and up close on Bedrock. Their model is now 3% bigger than the block (was 0.2%). Machines placed before this were resized on the server by command.
 
