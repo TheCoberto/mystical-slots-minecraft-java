@@ -1,5 +1,8 @@
 # Changelog
 
+## Paper plugin 1.6.2
+- Fixed: placed slot machines flickered (z-fighting) from far away on Java and up close on Bedrock. Their model is now 3% bigger than the block (was 0.2%). Machines placed before this were resized on the server by command.
+
 ## Paper plugin 1.6.1
 
 - Bets go into a house account and winnings come out of it. `/slots house` shows it, and `/slots house pay <player> <amount>` pays from it.
